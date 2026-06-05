@@ -14,7 +14,7 @@ import { renderReport } from '../src/render.js';
 program
   .name('npmlens')
   .description('Know everything about an npm package before you install it')
-  .version('1.0.3')
+  .version('1.0.4')
   .argument('<package>', 'package name to analyze')
   .option('--no-alternatives', 'skip alternative suggestions')
   .option('--no-tree', 'skip dependency tree')

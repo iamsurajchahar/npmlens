@@ -15,26 +15,26 @@ npm install -g npmlens
 ## Usage
 
 ```bash
-npmlens <package-name>
+npx npmlens <package-name>
 ```
 
 ### Examples
 
 ```bash
 # Full analysis
-npmlens express
+npx npmlens express
 
 # Skip dependency tree (faster)
-npmlens lodash --no-tree
+npx npmlens lodash --no-tree
 
 # Skip alternative suggestions
-npmlens react --no-alternatives
+npx npmlens react --no-alternatives
 
 # JSON output
-npmlens axios --json
+npx npmlens axios --json
 
 # Deeper dependency tree
-npmlens webpack --depth 5
+npx npmlens webpack --depth 5
 ```
 
 ## What You Get

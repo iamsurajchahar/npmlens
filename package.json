@@ -1,6 +1,6 @@
 {
   "name": "npmlens",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Know everything about an npm package before you install it",
   "type": "module",
   "bin": {
