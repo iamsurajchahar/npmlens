@@ -3,7 +3,7 @@ import Table from 'cli-table3';
 import { formatBytes } from './bundlesize.js';
 
 const tblChars = { top: '', 'top-mid': '', 'top-left': '', 'top-right': '', bottom: '', 'bottom-mid': '', 'bottom-left': '', 'bottom-right': '', left: '  ', 'left-mid': '', mid: '', 'mid-mid': '', right: '', 'right-mid': '' };
-const tblStyle = { 'padding-left': 1, 'padding-right': 1 };
+const tblStyle = { 'padding-left': 1, 'padding-right': 1, head: [], border: ['gray'] };
 
 function colorFor(score) {
   if (score >= 80) return chalk.green;
@@ -32,6 +32,7 @@ function sparkline(daily) {
 
 function fmtNum(n) {
   if (n == null) return 'N/A';
+  if (n >= 1e9) return `${(n / 1e9).toFixed(1)}B`;
   if (n >= 1e6) return `${(n / 1e6).toFixed(1)}M`;
   if (n >= 1e3) return `${(n / 1e3).toFixed(1)}K`;
   return String(n);
@@ -51,7 +52,7 @@ export function renderReport(pkg, downloads, depTree, github, bundle, vulns, alt
   const hr = chalk.gray('\u2500'.repeat(65));
 
   out.push('');
-  out.push(chalk.bold.cyan(`  \u{1F50D} NPM X-RAY: ${pkg.name}@${pkg.latest}`));
+  out.push(chalk.bold.cyan(`  \u{1F50D} npmlens: ${pkg.name}@${pkg.latest}`));
   out.push(chalk.gray(`  ${pkg.description}`));
   out.push(hr);
 
@@ -98,6 +99,21 @@ export function renderReport(pkg, downloads, depTree, github, bundle, vulns, alt
   );
   if (pkg.deprecated) info.push({ 'DEPRECATED': chalk.red(pkg.deprecated) });
   out.push(info.toString());
+
+  // module info
+  out.push('', hr);
+  out.push(chalk.bold('  MODULE INFO'));
+  const mi = makeTable();
+  mi.push(
+    { 'Module Format': pkg.moduleType },
+    { 'TypeScript': pkg.hasTypes ? chalk.green('Bundled types') : chalk.gray('No bundled types') },
+    { 'Node Engines': pkg.engines || 'Any' },
+    { 'Install Size': formatBytes(pkg.unpackedSize) },
+    { 'Files': pkg.fileCount != null ? String(pkg.fileCount) : 'Unknown' },
+    { 'Install Scripts': pkg.hasInstallScripts ? chalk.yellow('Yes ⚠') : chalk.green('None') },
+    { 'Provenance': pkg.hasProvenance ? chalk.green('Attested ✓') : chalk.gray('No') },
+  );
+  out.push(mi.toString());
 
   // downloads
   out.push('', hr);
@@ -204,6 +220,45 @@ export function renderReport(pkg, downloads, depTree, github, bundle, vulns, alt
   else
     out.push(chalk.red.bold('  \u2718 This package has serious issues. Strongly consider alternatives.'));
 
+  out.push('', hr, '');
+  return out.join('\n');
+}
+
+export function renderCompare(results) {
+  const out = [];
+  const hr = chalk.gray('─'.repeat(65));
+
+  out.push('');
+  out.push(chalk.bold.cyan(`  ⚖ npmlens compare: ${results.map(r => r.pkg.name).join(' vs ')}`));
+  out.push(hr, '');
+
+  const t = makeTable({
+    head: ['', ...results.map(r => chalk.bold.cyan(trunc(r.pkg.name, 18)))],
+    colWidths: [18, ...results.map(() => 20)],
+    wordWrap: true,
+  });
+
+  const ago = d => d ? d.toLocaleDateString() : 'Unknown';
+  t.push(
+    ['Health Score', ...results.map(r => colorFor(r.health.overall)(`${r.health.overall}/100`))],
+    ['Version', ...results.map(r => r.pkg.latest)],
+    ['Weekly DLs', ...results.map(r => fmtNum(r.downloads['last-week']))],
+    ['Gzipped', ...results.map(r => r.bundle ? formatBytes(r.bundle.gzip) : 'Unknown')],
+    ['Install Size', ...results.map(r => formatBytes(r.pkg.unpackedSize))],
+    ['Direct Deps', ...results.map(r => String(r.pkg.dependencyCount))],
+    ['Vulnerabilities', ...results.map(r => r.vulns.length ? chalk.red(String(r.vulns.length)) : chalk.green('0'))],
+    ['Stars', ...results.map(r => r.github ? fmtNum(r.github.stars) : 'N/A')],
+    ['Last Publish', ...results.map(r => ago(r.pkg.latestPublished))],
+    ['License', ...results.map(r => r.pkg.license)],
+    ['TypeScript', ...results.map(r => r.pkg.hasTypes ? chalk.green('Yes') : 'No')],
+    ['Module', ...results.map(r => r.pkg.moduleType)],
+  );
+  out.push(t.toString());
+
+  const best = results.reduce((a, b) => (b.health.overall > a.health.overall ? b : a));
+  out.push('', hr);
+  out.push(chalk.bold('  VERDICT'));
+  out.push(chalk.green.bold(`  ✓ ${best.pkg.name} has the highest health score (${best.health.overall}/100).`));
   out.push('', hr, '');
   return out.join('\n');
 }

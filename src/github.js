@@ -1,7 +1,7 @@
 const API = 'https://api.github.com';
 
 function headers() {
-  const h = { Accept: 'application/vnd.github.v3+json', 'User-Agent': 'npm-xray' };
+  const h = { Accept: 'application/vnd.github.v3+json', 'User-Agent': 'npmlens' };
   if (process.env.GITHUB_TOKEN) h.Authorization = `token ${process.env.GITHUB_TOKEN}`;
   return h;
 }

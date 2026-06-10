@@ -1,7 +1,7 @@
 {
   "name": "npmlens",
-  "version": "1.0.4",
-  "description": "Know everything about an npm package before you install it",
+  "version": "1.1.0",
+  "description": "Know everything about an npm package before you install it — health score, security, bundle size, dependency tree, and side-by-side comparison",
   "type": "module",
   "bin": {
     "npmlens": "bin/cli.js"
@@ -12,11 +12,22 @@
   ],
   "scripts": {
     "start": "node bin/cli.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test"
   },
-  "keywords": ["npm", "package", "analyzer", "security", "bundle-size", "dependencies"],
+  "keywords": ["npm", "package", "analyzer", "security", "bundle-size", "dependencies", "audit", "health-check", "compare", "cli", "vulnerabilities", "typescript", "supply-chain"],
   "author": "imsurajchahar",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iamsurajchahar/npmlens.git"
+  },
+  "bugs": {
+    "url": "https://github.com/iamsurajchahar/npmlens/issues"
+  },
+  "homepage": "https://github.com/iamsurajchahar/npmlens#readme",
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
     "chalk": "^5.6.2",
     "cli-table3": "^0.6.5",

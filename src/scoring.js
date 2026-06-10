@@ -126,6 +126,13 @@ export function calculateHealthScore(pkg, github, bundle, vulns) {
     scores.maintenance = Math.min(scores.maintenance, 10);
   }
 
+  if (pkg.hasInstallScripts) {
+    warnings.push('Runs install scripts (preinstall/install/postinstall) — review before installing');
+    scores.security = Math.max(0, scores.security - 10);
+  }
+  if (pkg.hasProvenance) positives.push('Published with provenance attestation');
+  if (pkg.hasTypes) positives.push('Ships TypeScript types');
+
   const weights = { maintenance: 0.3, dependencies: 0.15, security: 0.25, community: 0.15, size: 0.15 };
   const overall = Math.round(
     Object.entries(weights).reduce((acc, [k, w]) => acc + (scores[k] || 50) * w, 0)
