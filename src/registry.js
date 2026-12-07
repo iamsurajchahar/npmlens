@@ -27,19 +27,24 @@ export async function fetchPackageMetadata(name) {
   return res.json();
 }
 
-export function extractPackageInfo(meta, requestedRange = null) {
-  const allVersions = Object.keys(meta.versions || {});
+export function resolvePackageVersion(meta, requestedRange = null) {
   let version = meta['dist-tags']?.latest;
 
   if (requestedRange) {
-    version = meta['dist-tags']?.[requestedRange]
-      || (meta.versions?.[requestedRange] ? requestedRange : null)
-      || semver.maxSatisfying(allVersions, requestedRange);
+    const tags = meta['dist-tags'] || {};
+    version = (Object.hasOwn(tags, requestedRange) ? tags[requestedRange] : null)
+      || (Object.hasOwn(meta.versions || {}, requestedRange) ? requestedRange : null)
+      || semver.maxSatisfying(Object.keys(meta.versions || {}), requestedRange);
     if (!version) {
       throw new Error(`Version "${requestedRange}" not found for ${meta.name}.`);
     }
   }
+  return version;
+}
 
+export function extractPackageInfo(meta, requestedRange = null) {
+  const allVersions = Object.keys(meta.versions || {});
+  const version = resolvePackageVersion(meta, requestedRange);
   const ver = meta.versions?.[version];
   const time = meta.time || {};
 

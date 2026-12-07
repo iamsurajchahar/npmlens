@@ -33,6 +33,9 @@ npx npmlens @babel/core
 # Compare packages side by side
 npx npmlens compare axios got node-fetch
 
+# Review dependency changes before upgrading a package
+npx npmlens diff express 4.21.2 5.1.0
+
 # CI gate: fail the build if health score < 70
 npx npmlens express --fail-under 70
 
@@ -104,11 +107,26 @@ npx npmlens webpack --depth 5
 |-----------------------|---------------------------------------------------|
 | `npmlens <pkg>`       | Analyze a package (supports `pkg@version`)        |
 | `npmlens compare <a> <b> [...]` | Compare 2-4 packages side by side       |
+| `npmlens diff <pkg> <from> <to>` | Compare declared runtime, optional, and peer dependency ranges across releases |
 | `--no-tree`           | Skip dependency tree analysis                     |
 | `--no-alternatives`   | Skip alternative package suggestions              |
 | `--depth <n>`         | Dependency tree depth, 1-6 (default: 3)           |
 | `--json`              | Output raw JSON                                   |
 | `--fail-under <score>`| Exit with code 1 if health score is below `<score>` — perfect for CI |
+
+## Review an upgrade
+
+To inspect an upgrade, pass two exact versions, quoted semver ranges, or npm dist-tags.
+The report marks additions with `+`, removals with `-`, and changed ranges with `~`.
+It compares the two published manifests, so it works without a local install or lockfile.
+
+```bash
+npx npmlens diff @babel/core "~7.24.0" latest --json
+```
+
+JSON output includes the resolved `from` and `to` versions and a `changes` array.
+Each change has a `section`, `name`, `before`, and `after`. A missing declaration is
+represented by `null`. A successful comparison exits with code 0 even if there are changes.
 
 ## Use in CI
 

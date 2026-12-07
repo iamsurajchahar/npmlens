@@ -10,6 +10,7 @@ import { checkVulnerabilities } from '../src/security.js';
 import { findAlternatives } from '../src/alternatives.js';
 import { calculateHealthScore } from '../src/scoring.js';
 import { renderReport, renderCompare } from '../src/render.js';
+import { diffDependencies, renderDependencyDiff } from '../src/dependency-diff.js';
 
 async function analyzePackage(spec, { tree = false, depth = 3, alternatives = false } = {}) {
   const { name, range } = parsePackageSpec(spec);
@@ -114,4 +115,22 @@ program
     }
   });
 
-program.parse();
+program
+  .command('diff')
+  .description('show changes to declared dependencies between two releases')
+  .argument('<package>', 'npm package name')
+  .argument('<from>', 'starting version, range, or dist-tag')
+  .argument('<to>', 'target version, range, or dist-tag')
+  .option('--json', 'output JSON')
+  .action(async (name, from, to, opts) => {
+    try {
+      const meta = await fetchPackageMetadata(name);
+      const diff = diffDependencies(meta, from, to);
+      console.log(opts.json ? JSON.stringify(diff, null, 2) : renderDependencyDiff(diff));
+    } catch (err) {
+      console.error(chalk.red(err.message));
+      process.exitCode = 1;
+    }
+  });
+
+await program.parseAsync();
