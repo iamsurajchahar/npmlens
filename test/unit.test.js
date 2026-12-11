@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { parsePackageSpec, extractGitHubInfo, extractPackageInfo } from '../src/registry.js';
+import { parsePackageSpec, extractGitHubInfo, extractPackageInfo, fetchFullDependencyTree } from '../src/registry.js';
 import { cvssBaseScore, getSecurityScore } from '../src/security.js';
 import { formatBytes } from '../src/bundlesize.js';
 import { calculateHealthScore } from '../src/scoring.js';
@@ -17,6 +17,24 @@ test('parsePackageSpec handles name@version', () => {
 test('parsePackageSpec handles scoped packages', () => {
   assert.deepEqual(parsePackageSpec('@babel/core'), { name: '@babel/core', range: null });
   assert.deepEqual(parsePackageSpec('@babel/core@7.0.0'), { name: '@babel/core', range: '7.0.0' });
+});
+
+test('dependency tree starts at the selected release, including for scoped packages', async (t) => {
+  const manifests = {
+    'https://registry.npmjs.org/%40demo/pkg/1.0.0': { dependencies: { legacy: '^1' } },
+    'https://registry.npmjs.org/%40demo/pkg/latest': { dependencies: { modern: '^2' } },
+    'https://registry.npmjs.org/legacy/latest': { dependencies: { nested: '^1' } },
+  };
+  t.mock.method(globalThis, 'fetch', async (url) => ({
+    ok: Object.hasOwn(manifests, url),
+    json: async () => manifests[url],
+  }));
+
+  const pinned = await fetchFullDependencyTree('@demo/pkg', 2, '1.0.0');
+  assert.deepEqual(pinned.tree.children, [{ name: 'legacy', children: [{ name: 'nested', children: [] }] }]);
+
+  const current = await fetchFullDependencyTree('@demo/pkg', 1);
+  assert.deepEqual(current.tree.children, [{ name: 'modern', children: [] }]);
 });
 
 test('extractGitHubInfo parses standard URLs', () => {

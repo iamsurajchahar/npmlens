@@ -135,16 +135,16 @@ export async function fetchDownloadStats(pkg) {
   return results;
 }
 
-export async function fetchFullDependencyTree(pkg, maxDepth = 3) {
+export async function fetchFullDependencyTree(pkg, maxDepth = 3, rootVersion = 'latest') {
   const seen = new Set();
   const root = { name: pkg, children: [] };
 
-  async function walk(node, depth) {
+  async function walk(node, depth, version = 'latest') {
     if (depth >= maxDepth || seen.has(node.name)) return;
     seen.add(node.name);
 
     try {
-      const res = await fetch(`${REGISTRY}/${encodeName(node.name)}/latest`);
+      const res = await fetch(`${REGISTRY}/${encodeName(node.name)}/${encodeURIComponent(version)}`);
       if (!res.ok) return;
       const data = await res.json();
 
@@ -157,6 +157,6 @@ export async function fetchFullDependencyTree(pkg, maxDepth = 3) {
     } catch {}
   }
 
-  await walk(root, 0);
+  await walk(root, 0, rootVersion);
   return { tree: root, totalTransitive: seen.size - 1 };
 }
