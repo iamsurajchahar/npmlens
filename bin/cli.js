@@ -20,7 +20,7 @@ async function analyzePackage(spec, { tree = false, depth = 3, alternatives = fa
 
   const [downloads, depTree, github, bundle, vulns, alts] = await Promise.all([
     fetchDownloadStats(name),
-    tree ? fetchFullDependencyTree(name, depth) : Promise.resolve({ tree: { name, children: [] }, totalTransitive: 0 }),
+    tree ? fetchFullDependencyTree(name, depth, pkg.latest) : Promise.resolve({ tree: { name, children: [] }, totalTransitive: 0 }),
     ghInfo ? fetchGitHubData(ghInfo.owner, ghInfo.repo) : Promise.resolve(null),
     fetchBundleSize(range ? `${name}@${pkg.latest}` : name),
     checkVulnerabilities(name, pkg.latest),
